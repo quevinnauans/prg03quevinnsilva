@@ -43,8 +43,8 @@ public class ProdutoService implements ProdutoIService {
             if (repository.existsByNomeIgnoreCaseAndIdNot(nome, produto.getId())) {
                 throw new ProdutoInvalidoException(mensagemNomeRepetido(nome));
             }
-            Produto atualizado = repository.save(produto);                             // <-- NOVO
-            log.info("Produto atualizado: id={}, nome={}", atualizado.getId(), atualizado.getNome()); // <-- NOVO
+            Produto atualizado = repository.save(produto);                             
+            log.info("Produto atualizado: id={}, nome={}", atualizado.getId(), atualizado.getNome()); 
             return atualizado; 
         });
     }
@@ -52,7 +52,8 @@ public class ProdutoService implements ProdutoIService {
     @Override
     public void delete(Produto produto) {
         executar("remover produto", () -> {
-            log.info("Produto removido: id={}", produto.getId());                      // <-- NOVO
+             repository.delete(produto);
+            log.info("Produto removido: id={}", produto.getId());                     
             return null;
         });
     }
