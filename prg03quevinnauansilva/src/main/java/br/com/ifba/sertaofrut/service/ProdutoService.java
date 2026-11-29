@@ -7,19 +7,16 @@ import br.com.ifba.sertaofrut.exception.ProdutoNaoEncontradoException;
 import br.com.ifba.sertaofrut.repository.ProdutoRepository;
 import java.util.List;
 import java.util.function.Supplier;
+import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class ProdutoService implements ProdutoIService {
 
     private final ProdutoRepository repository;
-
-    // o repository chega pronto (injecao), o service nao cria nada
-    public ProdutoService(ProdutoRepository repository) {
-        this.repository = repository;
-    }
 
     @Override
     public Produto save(Produto produto) {
