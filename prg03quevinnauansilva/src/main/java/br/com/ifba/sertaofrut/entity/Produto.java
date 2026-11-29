@@ -20,8 +20,6 @@ import lombok.ToString;
 // entidade JPA: cada produto vai virar uma linha na tabela produto
 @Entity
 @Table(name = "produto")
-@Getter
-@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString(exclude = "movimentacoes")
@@ -29,19 +27,26 @@ import lombok.ToString;
 public class Produto extends PersistenceEntity {
     
     @Column(name = "codigo", nullable = false, unique = true)
+    @Getter
+    @Setter
     private int codigo;
     
     @Column(nullable = false, unique = true)
+    @Getter
+    @Setter
     private String nome;
     
+    @Getter
+    @Setter
     private double preco;
     
     @Column(length = 255)
+    @Getter
+    @Setter
     private String descricao;
     
     // Lista de movimentações de estoque desse produto
     @Transient
-    @Setter(AccessLevel.NONE)
     private List<MovimentacaoEstoque> movimentacoes = new ArrayList<>();
     
     // mantido porque os testes usam new Produto(codigo, nome, preco
