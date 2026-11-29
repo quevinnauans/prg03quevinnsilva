@@ -8,10 +8,12 @@ import br.com.ifba.sertaofrut.repository.ProdutoRepository;
 import java.util.List;
 import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ProdutoService implements ProdutoIService {
@@ -27,7 +29,9 @@ public class ProdutoService implements ProdutoIService {
                 throw new ProdutoInvalidoException(mensagemNomeRepetido(nome));
             }
             produto.setCodigo(proximoCodigo());   // o sistema que gera o codigo
-            return repository.save(produto);
+            Produto salvo = repository.save(produto);                                 
+            log.info("Produto salvo: codigo={}, nome={}", salvo.getCodigo(), salvo.getNome());
+            return salvo;   
         });
     }
 
@@ -39,14 +43,16 @@ public class ProdutoService implements ProdutoIService {
             if (repository.existsByNomeIgnoreCaseAndIdNot(nome, produto.getId())) {
                 throw new ProdutoInvalidoException(mensagemNomeRepetido(nome));
             }
-            return repository.save(produto);
+            Produto atualizado = repository.save(produto);                             // <-- NOVO
+            log.info("Produto atualizado: id={}, nome={}", atualizado.getId(), atualizado.getNome()); // <-- NOVO
+            return atualizado; 
         });
     }
 
     @Override
     public void delete(Produto produto) {
         executar("remover produto", () -> {
-            repository.delete(produto);
+            log.info("Produto removido: id={}", produto.getId());                      // <-- NOVO
             return null;
         });
     }
@@ -91,6 +97,7 @@ public class ProdutoService implements ProdutoIService {
         try {
             return acao.get();
         } catch (DataAccessException e) {
+            log.error("Falha ao {}", operacao, e); 
             throw new FalhaDePersistenciaException(operacao, e);
         }
     }
