@@ -5,18 +5,15 @@ package br.com.ifba.sertaofrut.controller;
 import br.com.ifba.sertaofrut.entity.Produto;
 import br.com.ifba.sertaofrut.service.ProdutoIService;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 
 // recebe o pedido da tela e repassa ao service
 @Controller
+@RequiredArgsConstructor
 public class ProdutoController implements ProdutoIController {
     
     private final ProdutoIService service;
-    
-    // o service chega pronto
-    public ProdutoController(ProdutoIService service){
-        this.service = service;
-    }
     
     @Override
     public Produto save(Produto produto){
