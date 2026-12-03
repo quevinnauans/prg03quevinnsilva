@@ -52,7 +52,7 @@ public class ProdutoService implements ProdutoIService {
     @Override
     public void delete(Produto produto) {
         executar("remover produto", () -> {
-             repository.delete(produto);
+            repository.delete(produto);
             log.info("Produto removido: id={}", produto.getId());                     
             return null;
         });
@@ -75,12 +75,12 @@ public class ProdutoService implements ProdutoIService {
                 () -> repository.findByNomeContainingIgnoreCaseOrderByCodigo(termo));
     }
 
-    // regras de negocio: nome obrigatorio e preco maior que zero
+    // regras de negocio: nome obrigatorio e preco finito e maior que zero
     private void validar(Produto produto) {
         if (produto.getNome() == null || produto.getNome().trim().isEmpty()) {
             throw new ProdutoInvalidoException("O nome do produto é obrigatório.");
         }
-        if (produto.getPreco() <= 0) {
+        if (!Double.isFinite(produto.getPreco()) || produto.getPreco() <= 0) {
             throw new ProdutoInvalidoException("O preço deve ser maior que zero.");
         }
     }

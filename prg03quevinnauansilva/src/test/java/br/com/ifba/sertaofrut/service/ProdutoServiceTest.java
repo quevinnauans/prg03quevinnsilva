@@ -42,6 +42,16 @@ public class ProdutoServiceTest {
     public void save_comPrecoNegativo_deveLancarProdutoInvalidoException() {
         assertThrows(ProdutoInvalidoException.class, () -> service.save(produto("Polpa de Manga", -1)));
     }
+    
+    @Test
+public void save_comPrecoNaN_deveLancarProdutoInvalidoException() {
+    assertThrows(ProdutoInvalidoException.class, () -> service.save(produto("Polpa de Manga", Double.NaN)));
+}
+
+@Test
+public void save_comPrecoInfinito_deveLancarProdutoInvalidoException() {
+    assertThrows(ProdutoInvalidoException.class, () -> service.save(produto("Polpa de Manga", Double.POSITIVE_INFINITY)));
+}
 
     @Test
     public void save_comNomeRepetidoIgnorandoMaiusculas_deveLancarProdutoInvalidoException() {

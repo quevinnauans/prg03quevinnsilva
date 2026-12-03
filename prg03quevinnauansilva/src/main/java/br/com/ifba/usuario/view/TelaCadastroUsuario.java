@@ -10,12 +10,15 @@ import javax.swing.JOptionPane;
 public class TelaCadastroUsuario extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaCadastroUsuario.class.getName());
-    private final RepositorioUsuarioEmMemoria repositorio = new RepositorioUsuarioEmMemoria();
+    
+    private final RepositorioUsuarioEmMemoria repositorio;
 
     /**
      * Creates new form TelaCadastroUsuario
+     * @param repositorio
      */
-    public TelaCadastroUsuario() {
+    public TelaCadastroUsuario(RepositorioUsuarioEmMemoria repositorio) {
+        this.repositorio = repositorio;
         initComponents();
     }
 
@@ -220,7 +223,7 @@ public class TelaCadastroUsuario extends javax.swing.JFrame {
 
     private void btnCancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarActionPerformed
         // Volta para a tela de login
-        TelaDeLogin login = new TelaDeLogin();
+        TelaDeLogin login = new TelaDeLogin(repositorio);
         login.setVisible(true);
         this.dispose(); // Fecha a tela de cadastro
     }//GEN-LAST:event_btnCancelarActionPerformed
@@ -247,7 +250,7 @@ public class TelaCadastroUsuario extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new TelaCadastroUsuario().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new TelaCadastroUsuario(new RepositorioUsuarioEmMemoria()).setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
