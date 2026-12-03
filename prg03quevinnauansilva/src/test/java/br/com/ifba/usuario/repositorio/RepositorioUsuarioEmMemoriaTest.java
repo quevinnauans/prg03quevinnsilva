@@ -29,6 +29,20 @@ public class RepositorioUsuarioEmMemoriaTest {
         RepositorioUsuarioEmMemoria repositorio = new RepositorioUsuarioEmMemoria();
         assertNull(repositorio.buscarPorLogin("naoexiste"));
     }
+    
+    @Test
+    public void buscarPorLogin_comUsuarioCadastrado_deveAutenticarComSenhaCorreta() {
+        RepositorioUsuarioEmMemoria repositorio = new RepositorioUsuarioEmMemoria();
+        repositorio.cadastrar(new Usuario("Quevin", "11111111111", "quevin.silva", "senha123"));
+        assertTrue(repositorio.buscarPorLogin("quevin.silva").autenticar("quevin.silva", "senha123"));
+    }
+
+    @Test
+    public void buscarPorLogin_comSenhaErrada_naoDeveAutenticar() {
+        RepositorioUsuarioEmMemoria repositorio = new RepositorioUsuarioEmMemoria();
+        repositorio.cadastrar(new Usuario("Quevin", "11111111111", "quevin.silva", "senha123"));
+        assertFalse(repositorio.buscarPorLogin("quevin.silva").autenticar("quevin.silva", "errada"));
+    }
 
     @Test
     public void equals_doisObjetosDiferentesComMesmoLogin_devemSerIguaisParaALista() {

@@ -5,6 +5,7 @@
 package br.com.ifba.login.view;
 
 import br.com.ifba.usuario.entity.Usuario;
+import br.com.ifba.usuario.repositorio.RepositorioUsuarioEmMemoria;
 import br.com.ifba.usuario.view.TelaCadastroUsuario;
 import javax.swing.JOptionPane;
 
@@ -19,7 +20,10 @@ public class TelaDeLogin extends javax.swing.JFrame {
     /**
      * Creates new form TelaDeLogin
      */
-    public TelaDeLogin() {
+    private final RepositorioUsuarioEmMemoria repositorio;
+    
+    public TelaDeLogin(RepositorioUsuarioEmMemoria repositorio) {
+        this.repositorio = repositorio;
         initComponents();
         
     }
@@ -165,13 +169,11 @@ public class TelaDeLogin extends javax.swing.JFrame {
         String loginInformado = txtLogin.getText();
         String senhaInformada = new String(txtSenha.getPassword());
         
-        // Instancia o objeto de dominio
-        Usuario usuario = new Usuario();
-        usuario.setLogin("quevinsilva");
-        usuario.setSenha("SENHA");
+        // busca o usuário que foi cadastrado com esse login
+        Usuario usuario = repositorio.buscarPorLogin(loginInformado);
         
         // Verifica se o login e senha estão corretos para permitir o acesso
-        if(usuario.autenticar(loginInformado, senhaInformada)){
+        if(usuario != null && usuario.autenticar(loginInformado, senhaInformada)){
             JOptionPane.showMessageDialog(this, "Acesso permitido!");
         }
         else{
@@ -186,7 +188,7 @@ public class TelaDeLogin extends javax.swing.JFrame {
 
     private void lblLinkMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblLinkMouseClicked
         // dentro do evento de clique
-        TelaCadastroUsuario tela = new TelaCadastroUsuario();
+        TelaCadastroUsuario tela = new TelaCadastroUsuario(repositorio);
         tela.setVisible(true);
         this.dispose();  // fecha a tela de login
     }//GEN-LAST:event_lblLinkMouseClicked
@@ -213,7 +215,8 @@ public class TelaDeLogin extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new TelaDeLogin().setVisible(true));
+        
+        java.awt.EventQueue.invokeLater(() -> new TelaDeLogin(new RepositorioUsuarioEmMemoria()).setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
