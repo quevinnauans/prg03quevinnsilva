@@ -1,18 +1,37 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-package br.com.ifba.usuario.entity;
-import br.com.ifba.usuario.interfaces.Autenticavel;
 
-public class Usuario implements Autenticavel {
+package br.com.ifba.usuario.entity;
+
+import br.com.ifba.infrastructure.entity.PersistenceEntity;
+import br.com.ifba.usuario.interfaces.Autenticavel;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "usuario")
+public class Usuario extends PersistenceEntity implements Autenticavel {
+    @Column(nullable = false, length = 120)
     private String nome;
+    
+    @Column(nullable = false, length = 11, unique = true)
     private String cpf;
+    
+    @Column(length = 30)
     private String genero;
+    
+    @Column(name = "data_nascimento", length = 10)
     private String dataNascimento;
+    
+    @Column(length = 20)
     private String telefone;
+    
+    @Column(length = 120)
     private String email;
+    
+    @Column(nullable = false, length = 50, unique = true)
     private String login;
+    
+    @Column(nullable = false, length = 100)
     private String senha;
    
     public Usuario(){
