@@ -1,25 +1,30 @@
 
 package br.com.ifba.usuario.view;
 
+import br.com.ifba.infrastructure.exception.FalhaDePersistenciaException;
 import br.com.ifba.login.view.TelaDeLogin;
+import br.com.ifba.usuario.controller.UsuarioIController;
 import br.com.ifba.usuario.entity.Usuario;
+import br.com.ifba.usuario.exception.UsuarioInvalidoException;
 import br.com.ifba.usuario.repositorio.RepositorioUsuarioEmMemoria;
-import br.com.ifba.usuario.validar.ValidadorUsuario;
 import javax.swing.JOptionPane;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.stereotype.Component;
 
+@Slf4j
+@Component
 public class TelaCadastroUsuario extends javax.swing.JFrame {
     
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaCadastroUsuario.class.getName());
-    
-    private final RepositorioUsuarioEmMemoria repositorio;
+    private final UsuarioIController controller;
+    private final ObjectProvider<TelaDeLogin> telaDeLogin;
 
-    /**
-     * Creates new form TelaCadastroUsuario
-     * @param repositorio
-     */
-    public TelaCadastroUsuario(RepositorioUsuarioEmMemoria repositorio) {
-        this.repositorio = repositorio;
+    public TelaCadastroUsuario(UsuarioIController controller, ObjectProvider<TelaDeLogin> telaDeLogin) {
+        this.controller = controller;
+        this.telaDeLogin = telaDeLogin;
         initComponents();
+        setTitle("Primeiro acesso");
+        setLocationRelativeTo(null);
     }
 
     /**
@@ -76,7 +81,7 @@ public class TelaCadastroUsuario extends javax.swing.JFrame {
         btnCadastrar.setText("<html><b>Cadastrar</b></html>");
         btnCadastrar.addActionListener(this::btnCadastrarActionPerformed);
 
-        btnCancelar.setText("<html><b>Cancelar</b></html>");
+        btnCancelar.setText("<html><b>Sair</b></html>");
         btnCancelar.addActionListener(this::btnCancelarActionPerformed);
 
         cobGenero.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Masculino", "Feminino", "Prefiro não informar", " " }));
@@ -174,83 +179,58 @@ public class TelaCadastroUsuario extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed
-        // Pega os dados digitados
-        String nome = txtNome.getText();
-        String cpf = txtCpf.getText();
-        String dataNascimento = txtDataNascimento.getText();
-        String telefone = txtTelefone.getText();
-        String email = txtEmail.getText();
-        String login = txtLogin.getText();
         String senha = new String(txtSenha.getPassword());
         String confirmarSenha = new String(txtConfirmarSenha.getPassword());
-        
-            if(!ValidadorUsuario.camposPreenchidos(nome, cpf, dataNascimento, telefone, email,
-                    login, senha, confirmarSenha)){
-                
-                JOptionPane.showMessageDialog(this, "Preencha todos os campos.", "Erro",
-                        JOptionPane.ERROR_MESSAGE);
-            }
-            // Verifica se as senhas informadas nos campos coincidem
-            else if(!senha.equals(confirmarSenha)){
-                JOptionPane.showMessageDialog(this, "As senhas não coincidem.", "Erro", 
-                        JOptionPane.ERROR_MESSAGE);
-            }
-            else if(!ValidadorUsuario.cpfContemOnzeDigitos(cpf)){
-                JOptionPane.showMessageDialog(this, "CPF inválido.", "Erro", JOptionPane.ERROR_MESSAGE);
-            }
-            else if(!ValidadorUsuario.senhaForte(senha)){
-                JOptionPane.showMessageDialog(this, "A senha deve conter pelo menos 8 caracteres.", "Erro",
-                        JOptionPane.ERROR_MESSAGE);
-            }
-            else if(ValidadorUsuario.contemPalavraProibida(login)){
-                JOptionPane.showMessageDialog(this, "Login contém palavra proibida.", 
-                        "Erro", JOptionPane.ERROR_MESSAGE);
-            }
-           
-            else{
-            
-            Usuario usuario = new Usuario(nome, cpf, login, senha);
-    
-            usuario.setGenero((String) cobGenero.getSelectedItem());
-            usuario.setDataNascimento(dataNascimento);
-            usuario.setTelefone(telefone);
-            usuario.setEmail(email);
-    
-            repositorio.cadastrar(usuario);
-            JOptionPane.showMessageDialog(this, "Usuario " + usuario.getNome());
-    }
+
+        // a confirmacao so existe na tela, entao quem confere e ela
+        if (!senha.equals(confirmarSenha)) {
+            mostrarErro("As senhas não coincidem.");
+            return;
+        }
+
+        String dataNascimento = txtDataNascimento.getText().trim();
+        String telefone = txtTelefone.getText().trim();
+        // as colunas do banco tem limite: data com 10 caracteres e telefone com 20
+        if (dataNascimento.length() > 10 || telefone.length() > 20) {
+            mostrarErro("Data de nascimento (dd/mm/aaaa) ou telefone grande demais.");
+            return;
+        }
+
+        // a senha vai separada: o service valida e gera o hash
+        Usuario usuario = new Usuario(txtNome.getText().trim(), txtCpf.getText().trim(),
+                txtLogin.getText(), null);
+        usuario.setGenero(vazioParaNulo((String) cobGenero.getSelectedItem()));
+        usuario.setDataNascimento(vazioParaNulo(dataNascimento));
+        usuario.setTelefone(vazioParaNulo(telefone));
+        usuario.setEmail(vazioParaNulo(txtEmail.getText()));
+
+        try {
+            controller.cadastrar(usuario, senha);
+            JOptionPane.showMessageDialog(this, "Cadastro realizado! Entre com o seu login.");
+            telaDeLogin.getObject().setVisible(true);
+            dispose();
+        } catch (UsuarioInvalidoException e) {
+            mostrarErro(e.getMessage());
+        } catch (FalhaDePersistenciaException e) {
+            log.error("Falha ao cadastrar usuario", e);
+            mostrarErro("Não foi possível salvar no banco de dados. Tente novamente.");
+        }
     }//GEN-LAST:event_btnCadastrarActionPerformed
 
     private void btnCancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarActionPerformed
-        // Volta para a tela de login
-        TelaDeLogin login = new TelaDeLogin(repositorio);
-        login.setVisible(true);
-        this.dispose(); // Fecha a tela de cadastro
+        // No primeiro acesso ainda não tem login pra voltar: cancelar encerra o programa
+        System.exit(0);
     }//GEN-LAST:event_btnCancelarActionPerformed
 
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
+    private void mostrarErro(String mensagem) {
+        JOptionPane.showMessageDialog(this, mensagem, "Erro", JOptionPane.ERROR_MESSAGE);
+    }
 
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new TelaCadastroUsuario(new RepositorioUsuarioEmMemoria()).setVisible(true));
+    private String vazioParaNulo(String texto) {
+        if (texto == null || texto.trim().isEmpty()) {
+            return null;
+        }
+        return texto.trim();
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
