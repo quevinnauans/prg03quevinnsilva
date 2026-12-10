@@ -21,7 +21,7 @@ public class UsuarioController implements UsuarioIController {
     
     @Override
     public Optional<Usuario> autenticar(String login, String senha){
-        return service.autenticar(senha, senha);
+        return service.autenticar(login, senha);
     }
     
     @Override
