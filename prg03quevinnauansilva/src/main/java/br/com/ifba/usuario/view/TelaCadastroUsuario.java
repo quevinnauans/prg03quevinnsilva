@@ -6,7 +6,6 @@ import br.com.ifba.login.view.TelaDeLogin;
 import br.com.ifba.usuario.controller.UsuarioIController;
 import br.com.ifba.usuario.entity.Usuario;
 import br.com.ifba.usuario.exception.UsuarioInvalidoException;
-import br.com.ifba.usuario.repositorio.RepositorioUsuarioEmMemoria;
 import javax.swing.JOptionPane;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
