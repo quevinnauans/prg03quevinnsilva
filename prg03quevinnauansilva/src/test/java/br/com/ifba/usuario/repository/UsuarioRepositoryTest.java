@@ -63,4 +63,12 @@ class UsuarioRepositoryTest {
         assertThrows(DataIntegrityViolationException.class,
             () -> repository.saveAndFlush(novoUsuario("outro", "12345678900")));
     }
+    
+    @Test
+    void findSenhaHashByLogin_deveRetornarOHashDoLoginOuVazio() {
+        repository.save(novoUsuario("gestor", "12345678900"));
+
+        assertEquals("hash-qualquer", repository.findSenhaHashByLogin("gestor").orElseThrow());
+        assertTrue(repository.findSenhaHashByLogin("outro").isEmpty());
+    }
 }
