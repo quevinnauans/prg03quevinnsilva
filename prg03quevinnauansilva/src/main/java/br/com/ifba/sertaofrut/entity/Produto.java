@@ -18,7 +18,7 @@ import lombok.ToString;
 
 // entidade JPA: cada produto vai virar uma linha na tabela produto
 @Entity
-@Table(name = "produto")
+@Table(name = "produtos")
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString(exclude = "movimentacoes")
