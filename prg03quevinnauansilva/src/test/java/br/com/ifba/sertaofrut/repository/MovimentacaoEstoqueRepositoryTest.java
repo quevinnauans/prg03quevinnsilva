@@ -77,4 +77,16 @@ class MovimentacaoEstoqueRepositoryTest {
         assertThrows(DataIntegrityViolationException.class,
             () -> repository.saveAndFlush(new EntradaEstoque(DATA, 5)));
     }
+    
+    /*
+    @Test
+    void delete_produtoComMovimentacao_deveSerRejeitadoPeloBanco() {
+        Produto manga = novoProduto(1, "Polpa de Manga");
+        salvar(new EntradaEstoque(DATA, 10), manga);
+
+        produtoRepository.delete(manga);
+
+        assertThrows(DataIntegrityViolationException.class, produtoRepository::flush);
+    }
+    */
 }

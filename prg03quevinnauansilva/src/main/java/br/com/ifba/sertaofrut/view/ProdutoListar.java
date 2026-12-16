@@ -8,6 +8,7 @@ import br.com.ifba.sertaofrut.entity.Produto;
 import br.com.ifba.sertaofrut.exception.ProdutoNaoEncontradoException;
 import br.com.ifba.infrastructure.exception.FalhaDePersistenciaException;
 import br.com.ifba.sertaofrut.controller.ProdutoIController;
+import br.com.ifba.sertaofrut.exception.ProdutoInvalidoException;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JOptionPane;
@@ -192,6 +193,7 @@ public class ProdutoListar extends javax.swing.JFrame {
         if(linha < 0){
             JOptionPane.showMessageDialog(this, "Selecione um produto na tabela.",
                     "Atenção", JOptionPane.WARNING_MESSAGE);
+            return;
         }
         try{
             Produto selecionado = produtosExibidos.get(linha);
@@ -231,6 +233,11 @@ public class ProdutoListar extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, e.getMessage(),
                 "Produto não encontrado", JOptionPane.WARNING_MESSAGE);
             carregarTabela();
+             
+        } catch (ProdutoInvalidoException e){
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Não foi possível remover",
+                    JOptionPane.WARNING_MESSAGE);
+            
         } catch (FalhaDePersistenciaException e) {
             JOptionPane.showMessageDialog(this, "Erro ao acessar o banco: " + e.getMessage(),
                 "Erro", JOptionPane.ERROR_MESSAGE);

@@ -10,6 +10,7 @@ import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
@@ -52,8 +53,15 @@ public class ProdutoService implements ProdutoIService {
     @Override
     public void delete(Produto produto) {
         executar("remover produto", () -> {
-            repository.delete(produto);
-            log.info("Produto removido: id={}", produto.getId());                     
+            try {
+                repository.delete(produto);
+            } catch (DataIntegrityViolationException e) {
+                
+                log.warn("Produto nao removido, ja tem registros: id={}", produto.getId());
+                throw new ProdutoInvalidoException(
+                        "Este produto já tem registros no sistema (como movimentações de estoque) e não pode ser removido.");
+            }
+            log.info("Produto removido: id={}", produto.getId());
             return null;
         });
     }
