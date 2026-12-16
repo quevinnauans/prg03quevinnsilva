@@ -8,6 +8,7 @@ import br.com.ifba.sertaofrut.entity.Produto;
 import br.com.ifba.sertaofrut.exception.ProdutoNaoEncontradoException;
 import br.com.ifba.infrastructure.exception.FalhaDePersistenciaException;
 import br.com.ifba.sertaofrut.controller.ProdutoIController;
+import br.com.ifba.sertaofrut.exception.ProdutoInvalidoException;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JOptionPane;
@@ -153,9 +154,9 @@ public class ProdutoListar extends javax.swing.JFrame {
                                     .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                                         .addComponent(btnVoltar)
                                         .addComponent(btnEditar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                                    .addGap(75, 75, 75)
-                                    .addComponent(btnRemover, javax.swing.GroupLayout.PREFERRED_SIZE, 84, javax.swing.GroupLayout.PREFERRED_SIZE))))))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                                    .addGap(62, 62, 62)
+                                    .addComponent(btnRemover, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE))))))
+                .addContainerGap(51, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -166,7 +167,7 @@ public class ProdutoListar extends javax.swing.JFrame {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblBusca)
                     .addComponent(txtBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnBuscar))
+                    .addComponent(btnBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(42, 42, 42)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 128, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(28, 28, 28)
@@ -174,7 +175,7 @@ public class ProdutoListar extends javax.swing.JFrame {
                     .addComponent(btnNovo, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnEditar, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnRemover, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 33, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 61, Short.MAX_VALUE)
                 .addComponent(btnVoltar, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(24, 24, 24))
         );
@@ -192,6 +193,7 @@ public class ProdutoListar extends javax.swing.JFrame {
         if(linha < 0){
             JOptionPane.showMessageDialog(this, "Selecione um produto na tabela.",
                     "Atenção", JOptionPane.WARNING_MESSAGE);
+            return;
         }
         try{
             Produto selecionado = produtosExibidos.get(linha);
@@ -231,6 +233,11 @@ public class ProdutoListar extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, e.getMessage(),
                 "Produto não encontrado", JOptionPane.WARNING_MESSAGE);
             carregarTabela();
+             
+        } catch (ProdutoInvalidoException e){
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Não foi possível remover",
+                    JOptionPane.WARNING_MESSAGE);
+            
         } catch (FalhaDePersistenciaException e) {
             JOptionPane.showMessageDialog(this, "Erro ao acessar o banco: " + e.getMessage(),
                 "Erro", JOptionPane.ERROR_MESSAGE);

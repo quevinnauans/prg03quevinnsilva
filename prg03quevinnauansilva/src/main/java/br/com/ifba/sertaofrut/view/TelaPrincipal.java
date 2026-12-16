@@ -11,9 +11,12 @@ import org.springframework.stereotype.Component;
 public class TelaPrincipal extends javax.swing.JFrame {
     
     private final ObjectProvider<ProdutoListar> produtoListar;
+    private final ObjectProvider<TelaMovimentacaoEstoque> telaMovimentacao;
 
-    public TelaPrincipal(ObjectProvider<ProdutoListar> produtoListar) {
+    public TelaPrincipal(ObjectProvider<ProdutoListar> produtoListar, 
+            ObjectProvider<TelaMovimentacaoEstoque> telaMovimentacao) {
         this.produtoListar = produtoListar;
+        this.telaMovimentacao = telaMovimentacao;
         initComponents();
         setLocationRelativeTo(null);
     }
@@ -28,7 +31,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
     private void initComponents() {
 
         btnProdutos = new javax.swing.JButton();
-        BtnEstoque = new javax.swing.JButton();
+        BtnMovimentacao = new javax.swing.JButton();
         jLabel1 = new javax.swing.JLabel();
         btnProducao = new javax.swing.JButton();
         btnSair = new javax.swing.JButton();
@@ -40,7 +43,8 @@ public class TelaPrincipal extends javax.swing.JFrame {
         btnProdutos.setText("<html><b>Produtos</b></html>");
         btnProdutos.addActionListener(this::btnProdutosActionPerformed);
 
-        BtnEstoque.setText("<html><b>Estoque</b></html>");
+        BtnMovimentacao.setText("<html><b>Movimentação de Estoque</b></html>");
+        BtnMovimentacao.addActionListener(this::BtnMovimentacaoActionPerformed);
 
         jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/br/com/ifba/login/imagens/imagemLogin.png"))); // NOI18N
 
@@ -56,17 +60,13 @@ public class TelaPrincipal extends javax.swing.JFrame {
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGap(104, 104, 104)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addContainerGap(116, Short.MAX_VALUE)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(btnSair, javax.swing.GroupLayout.PREFERRED_SIZE, 201, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(BtnEstoque, javax.swing.GroupLayout.PREFERRED_SIZE, 201, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(BtnMovimentacao, javax.swing.GroupLayout.PREFERRED_SIZE, 201, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnProducao, javax.swing.GroupLayout.PREFERRED_SIZE, 201, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnProdutos, javax.swing.GroupLayout.PREFERRED_SIZE, 201, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap(99, Short.MAX_VALUE)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(btnProdutos, javax.swing.GroupLayout.PREFERRED_SIZE, 201, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 274, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblTitulo, javax.swing.GroupLayout.PREFERRED_SIZE, 232, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(43, 43, 43))
@@ -83,10 +83,10 @@ public class TelaPrincipal extends javax.swing.JFrame {
                 .addGap(18, 18, 18)
                 .addComponent(btnProducao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
-                .addComponent(BtnEstoque, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(BtnMovimentacao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(btnSair, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(28, Short.MAX_VALUE))
+                .addContainerGap(54, Short.MAX_VALUE))
         );
 
         pack();
@@ -102,9 +102,15 @@ public class TelaPrincipal extends javax.swing.JFrame {
         System.exit(0);
     }//GEN-LAST:event_btnSairActionPerformed
 
+    private void BtnMovimentacaoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnMovimentacaoActionPerformed
+        TelaMovimentacaoEstoque tela = telaMovimentacao.getObject();
+        tela.setVisible(true);
+        tela.toFront();
+    }//GEN-LAST:event_BtnMovimentacaoActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton BtnEstoque;
+    private javax.swing.JButton BtnMovimentacao;
     private javax.swing.JButton btnProducao;
     private javax.swing.JButton btnProdutos;
     private javax.swing.JButton btnSair;
