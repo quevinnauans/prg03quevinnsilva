@@ -97,11 +97,9 @@ public class ProdutoListar extends javax.swing.JFrame {
 
         lblTitulo.setBackground(new java.awt.Color(255, 255, 255));
         lblTitulo.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        lblTitulo.setForeground(new java.awt.Color(0, 0, 153));
         lblTitulo.setText("Produtos");
 
         lblBusca.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        lblBusca.setForeground(new java.awt.Color(0, 0, 153));
         lblBusca.setText("Buscar por nome:");
 
         btnBuscar.setBackground(new java.awt.Color(0, 51, 153));
