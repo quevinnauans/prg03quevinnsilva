@@ -3,6 +3,7 @@ package br.com.ifba.sertaofrut.controller;
 
 import br.com.ifba.sertaofrut.entity.EntradaEstoque;
 import br.com.ifba.sertaofrut.entity.MovimentacaoEstoque;
+import br.com.ifba.sertaofrut.enums.MotivoSaida;
 import br.com.ifba.sertaofrut.service.MovimentacaoEstoqueIService;
 import java.time.LocalDate;
 import java.util.List;
@@ -22,8 +23,8 @@ public class MovimentacaoEstoqueController implements MovimentacaoEstoqueIContro
     }
     
     @Override
-    public MovimentacaoEstoque registrarSaida(Long produtoId, LocalDate data, int quantidade){
-        return service.registrarSaida(produtoId, data, quantidade);
+    public MovimentacaoEstoque registrarSaida(Long produtoId, LocalDate data, int quantidade, MotivoSaida motivo){
+        return service.registrarSaida(produtoId, data, quantidade, motivo);
     }
     
     @Override
