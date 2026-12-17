@@ -12,11 +12,13 @@ public class TelaPrincipal extends javax.swing.JFrame {
     
     private final ObjectProvider<ProdutoListar> produtoListar;
     private final ObjectProvider<TelaMovimentacaoEstoque> telaMovimentacao;
+    private final ObjectProvider<TelaProducao> telaProducao;
 
     public TelaPrincipal(ObjectProvider<ProdutoListar> produtoListar, 
-            ObjectProvider<TelaMovimentacaoEstoque> telaMovimentacao) {
+            ObjectProvider<TelaMovimentacaoEstoque> telaMovimentacao, ObjectProvider<TelaProducao> telaProducao) {
         this.produtoListar = produtoListar;
         this.telaMovimentacao = telaMovimentacao;
+        this.telaProducao = telaProducao;
         initComponents();
         setLocationRelativeTo(null);
     }
@@ -49,6 +51,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
         jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/br/com/ifba/login/imagens/imagemLogin.png"))); // NOI18N
 
         btnProducao.setText("<html><b>Produção</b></html>");
+        btnProducao.addActionListener(this::btnProducaoActionPerformed);
 
         btnSair.setText("<html><b>Sair</b></html>");
         btnSair.addActionListener(this::btnSairActionPerformed);
@@ -107,6 +110,12 @@ public class TelaPrincipal extends javax.swing.JFrame {
         tela.setVisible(true);
         tela.toFront();
     }//GEN-LAST:event_BtnMovimentacaoActionPerformed
+
+    private void btnProducaoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProducaoActionPerformed
+        TelaProducao tela = telaProducao.getObject();
+        tela.setVisible(true);
+        tela.toFront();
+    }//GEN-LAST:event_btnProducaoActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
