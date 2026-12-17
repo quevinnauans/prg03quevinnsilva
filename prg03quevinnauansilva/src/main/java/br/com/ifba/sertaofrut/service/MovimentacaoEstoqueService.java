@@ -6,6 +6,7 @@ import br.com.ifba.sertaofrut.entity.GerenciadorEstoque;
 import br.com.ifba.sertaofrut.entity.MovimentacaoEstoque;
 import br.com.ifba.sertaofrut.entity.Produto;
 import br.com.ifba.sertaofrut.entity.SaidaEstoque;
+import br.com.ifba.sertaofrut.enums.MotivoSaida;
 import br.com.ifba.sertaofrut.exception.MovimentacaoInvalidaException;
 import br.com.ifba.sertaofrut.repository.MovimentacaoEstoqueRepository;
 import java.time.LocalDate;
@@ -27,14 +28,25 @@ public class MovimentacaoEstoqueService implements MovimentacaoEstoqueIService {
 
     @Override
     @Transactional
-    public MovimentacaoEstoque registrarEntrada(Long produtoId, LocalDate data, int quantidade) {
+    public EntradaEstoque registrarEntrada(Long produtoId, LocalDate data, int quantidade) {
         return registrar(produtoId, data, () -> new EntradaEstoque(data, quantidade));
     }
 
     @Override
     @Transactional
     public MovimentacaoEstoque registrarSaida(Long produtoId, LocalDate data, int quantidade) {
-        return registrar(produtoId, data, () -> new SaidaEstoque(data, quantidade));
+        return registrarSaida(produtoId, data, quantidade, null);
+    }
+
+    @Override
+    @Transactional
+    public MovimentacaoEstoque registrarSaida(Long produtoId, LocalDate data, int quantidade,
+            MotivoSaida motivo) {
+        return registrar(produtoId, data, () -> {
+            SaidaEstoque saida = new SaidaEstoque(data, quantidade);
+            saida.setMotivo(motivo);
+            return saida;
+        });
     }
 
     @Override
@@ -50,13 +62,13 @@ public class MovimentacaoEstoqueService implements MovimentacaoEstoqueIService {
                 () -> repository.findByProdutoIdOrderByIdAsc(produto.getId()));
     }
 
-    private MovimentacaoEstoque registrar(Long produtoId, LocalDate data,
-            Supplier<MovimentacaoEstoque> criar) {
+    private <T extends MovimentacaoEstoque> T registrar(Long produtoId, LocalDate data,
+            Supplier<T> criar) {
         if (data == null) {
             throw new MovimentacaoInvalidaException("Informe a data da movimentação.");
         }
         Produto produto = produtoService.findById(produtoId);
-        MovimentacaoEstoque movimentacao = aplicarRegras(criar);   
+        T movimentacao = aplicarRegras(criar);   // quantidade > 0
 
         return executar("registrar movimentacao", () -> {
             int saldo = saldoAtual(produto.getId());
@@ -64,7 +76,7 @@ public class MovimentacaoEstoqueService implements MovimentacaoEstoqueIService {
             aplicarRegras(() -> GerenciadorEstoque.processarMovimentacao(movimentacao, saldo));
 
             movimentacao.setProduto(produto);
-            MovimentacaoEstoque salva = repository.save(movimentacao);
+            T salva = repository.save(movimentacao);
             log.info("Movimentacao registrada: tipo={}, produtoId={}, quantidade={}",
                     salva.getTipo(), produto.getId(), salva.getQuantidade());
             return salva;

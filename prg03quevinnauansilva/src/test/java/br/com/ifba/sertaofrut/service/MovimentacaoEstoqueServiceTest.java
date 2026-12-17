@@ -4,6 +4,7 @@ import br.com.ifba.sertaofrut.entity.EntradaEstoque;
 import br.com.ifba.sertaofrut.entity.MovimentacaoEstoque;
 import br.com.ifba.sertaofrut.entity.Produto;
 import br.com.ifba.sertaofrut.entity.SaidaEstoque;
+import br.com.ifba.sertaofrut.enums.MotivoSaida;
 import br.com.ifba.sertaofrut.exception.MovimentacaoInvalidaException;
 import br.com.ifba.sertaofrut.exception.ProdutoNaoEncontradoException;
 import java.time.LocalDate;
@@ -93,5 +94,23 @@ class MovimentacaoEstoqueServiceTest {
         assertInstanceOf(SaidaEstoque.class, historico.get(1));
         assertEquals(7, service.calcularSaldo(manga.getId()));
         assertEquals(20, service.calcularSaldo(goiaba.getId()));
+    }
+    
+    @Test
+    void registrarSaida_comMotivo_deveGuardarOMotivo() {
+        service.registrarEntrada(manga.getId(), DATA, 10);
+
+        MovimentacaoEstoque saida = service.registrarSaida(manga.getId(), DATA, 3, MotivoSaida.AMOSTRA);
+
+        assertEquals(MotivoSaida.AMOSTRA, ((SaidaEstoque) saida).getMotivo());
+    }
+
+    @Test
+    void registrarSaida_semMotivo_deveFicarSemMotivo() {
+        service.registrarEntrada(manga.getId(), DATA, 10);
+
+        MovimentacaoEstoque saida = service.registrarSaida(manga.getId(), DATA, 3);
+
+        assertNull(((SaidaEstoque) saida).getMotivo());
     }
 }

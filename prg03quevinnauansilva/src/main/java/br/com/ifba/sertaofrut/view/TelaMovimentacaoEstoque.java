@@ -9,6 +9,8 @@ import br.com.ifba.sertaofrut.controller.MovimentacaoEstoqueIController;
 import br.com.ifba.sertaofrut.controller.ProdutoIController;
 import br.com.ifba.sertaofrut.entity.MovimentacaoEstoque;
 import br.com.ifba.sertaofrut.entity.Produto;
+import br.com.ifba.sertaofrut.entity.SaidaEstoque;
+import br.com.ifba.sertaofrut.enums.MotivoSaida;
 import br.com.ifba.sertaofrut.enums.TipoMovimentacao;
 import br.com.ifba.sertaofrut.exception.MovimentacaoInvalidaException;
 import br.com.ifba.sertaofrut.exception.ProdutoNaoEncontradoException;
@@ -18,6 +20,7 @@ import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.DefaultComboBoxModel;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import lombok.extern.slf4j.Slf4j;
@@ -45,6 +48,9 @@ public class TelaMovimentacaoEstoque extends javax.swing.JFrame {
         
         setLocationRelativeTo(null);
         configurarTabela();
+        
+        cmbMotivo.setModel(new DefaultComboBoxModel<>(new String[]{"Não informado", "Venda", "Amostra"}));
+        
         txtData.setText(LocalDate.now().format(FORMATO_DATA));
         cmbProduto.addActionListener(e -> {
             if (!carregandoCombo) {
@@ -84,6 +90,8 @@ public class TelaMovimentacaoEstoque extends javax.swing.JFrame {
         btnEntrada = new javax.swing.JButton();
         btnSaida = new javax.swing.JButton();
         btnVoltar = new javax.swing.JButton();
+        lblMotivo = new javax.swing.JLabel();
+        cmbMotivo = new javax.swing.JComboBox<>();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Movimentacao de Esotque");
@@ -131,14 +139,15 @@ public class TelaMovimentacaoEstoque extends javax.swing.JFrame {
         btnVoltar.setText("<html><b>Voltar</b></html>");
         btnVoltar.addActionListener(this::btnVoltarActionPerformed);
 
+        lblMotivo.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblMotivo.setText("<html><b>Motivo da saída: </b></html>");
+
+        cmbMotivo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(lblTitulo, javax.swing.GroupLayout.PREFERRED_SIZE, 222, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(175, 175, 175))
             .addGroup(layout.createSequentialGroup()
                 .addGap(50, 50, 50)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -153,26 +162,34 @@ public class TelaMovimentacaoEstoque extends javax.swing.JFrame {
                         .addGap(47, 47, 47))
                     .addGroup(layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 480, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addGroup(layout.createSequentialGroup()
                                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(btnEntrada, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addGroup(layout.createSequentialGroup()
                                         .addComponent(lblData, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                        .addComponent(txtData, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                    .addComponent(btnEntrada, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
-                                        .addGap(98, 98, 98)
-                                        .addComponent(lblQuantidade, javax.swing.GroupLayout.PREFERRED_SIZE, 85, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                        .addComponent(txtQuantidade, javax.swing.GroupLayout.PREFERRED_SIZE, 116, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                        .addComponent(txtData, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addGroup(layout.createSequentialGroup()
                                         .addGap(18, 18, 18)
-                                        .addComponent(btnSaida, javax.swing.GroupLayout.PREFERRED_SIZE, 124, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                        .addComponent(btnVoltar, javax.swing.GroupLayout.PREFERRED_SIZE, 99, javax.swing.GroupLayout.PREFERRED_SIZE)))))
-                        .addContainerGap(70, Short.MAX_VALUE))))
+                                        .addComponent(lblQuantidade, javax.swing.GroupLayout.PREFERRED_SIZE, 85, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                        .addComponent(txtQuantidade, javax.swing.GroupLayout.PREFERRED_SIZE, 68, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addGap(18, 18, 18)
+                                        .addComponent(lblMotivo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                    .addGroup(layout.createSequentialGroup()
+                                        .addGap(88, 88, 88)
+                                        .addComponent(btnSaida, javax.swing.GroupLayout.PREFERRED_SIZE, 124, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                    .addComponent(cmbMotivo, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(btnVoltar, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 99, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                            .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 480, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addContainerGap(27, Short.MAX_VALUE))))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(lblTitulo, javax.swing.GroupLayout.PREFERRED_SIZE, 222, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(175, 175, 175))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -187,18 +204,24 @@ public class TelaMovimentacaoEstoque extends javax.swing.JFrame {
                     .addComponent(lblSaldoDinamico, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 204, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(38, 38, 38)
+                .addGap(44, 44, 44)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addGap(2, 2, 2)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(lblMotivo, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(cmbMotivo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(lblData, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(txtData, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lblQuantidade, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(txtQuantidade, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 96, Short.MAX_VALUE)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblData, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(txtData, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(lblQuantidade, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(txtQuantidade, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 60, Short.MAX_VALUE)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnVoltar, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnSaida, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnEntrada, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(44, 44, 44))
+                    .addComponent(btnEntrada, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnVoltar, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(65, 65, 65))
         );
 
         pack();
@@ -216,9 +239,20 @@ public class TelaMovimentacaoEstoque extends javax.swing.JFrame {
         dispose();
     }//GEN-LAST:event_btnVoltarActionPerformed
 
+    private MotivoSaida motivoSelecionado() {
+    switch (cmbMotivo.getSelectedIndex()) {
+        case 1:
+            return MotivoSaida.VENDA;
+        case 2:
+            return MotivoSaida.AMOSTRA;
+        default:
+            return null; // O motivo da saída é opcional
+    }
+}
+    
     private void configurarTabela() {
         tabelaMovimentacoes.setModel(new DefaultTableModel(
-                new Object[]{"Data", "Tipo", "Quantidade"}, 0) {
+                new Object[]{"Data", "Tipo", "Quantidade", "Motivo"}, 0) {
     @Override
     public boolean isCellEditable(int linha, int coluna) {
         return false;
@@ -276,9 +310,10 @@ public class TelaMovimentacaoEstoque extends javax.swing.JFrame {
         try {
             for (MovimentacaoEstoque m : controller.historico(produto.getId())) {
                 String tipo = (m.getTipo() == TipoMovimentacao.ENTRADA) ? "Entrada" : "Saída";
-                modelo.addRow(new Object[]{m.getData().format(FORMATO_DATA), tipo, m.getQuantidade()});
+                modelo.addRow(new Object[]{m.getData().format(FORMATO_DATA), tipo, m.getQuantidade(),
+                    descricaoMotivo(m)});
             }
-            lblSaldo.setText("Saldo atual: " + controller.calcularSaldo(produto.getId()) + " unidades");
+            lblSaldoDinamico.setText(controller.calcularSaldo(produto.getId()) + " unidades");
         } catch (ProdutoNaoEncontradoException e) {
             mostrarErro(e.getMessage());
         } catch (FalhaDePersistenciaException e) {
@@ -314,18 +349,35 @@ public class TelaMovimentacaoEstoque extends javax.swing.JFrame {
             if (entrada) {
                 controller.registrarEntrada(produto.getId(), data, quantidade);
             } else {
-                controller.registrarSaida(produto.getId(), data, quantidade);
+                controller.registrarSaida(produto.getId(), data, quantidade, motivoSelecionado());
             }
             txtQuantidade.setText("");
+            if (!entrada) {
+            cmbMotivo.setSelectedIndex(0);
+            }
             atualizarTela();
         } catch (MovimentacaoInvalidaException | ProdutoNaoEncontradoException e) {
-            mostrarErro(e.getMessage());   
+            mostrarErro(e.getMessage());   // ex.: "Estoque insuficiente!"
         } catch (FalhaDePersistenciaException e) {
             log.error("Falha ao registrar movimentacao", e);
             mostrarErro("Não foi possível salvar no banco de dados. Tente novamente.");
         }
     }
-
+    
+    private String descricaoMotivo(MovimentacaoEstoque movimentacao) {
+        
+    if (movimentacao instanceof SaidaEstoque saida) {
+        if (saida.getMotivo() == MotivoSaida.VENDA) {
+            return "Venda";
+        }
+        
+        if (saida.getMotivo() == MotivoSaida.AMOSTRA) {
+            return "Amostra";
+        }
+    }
+        return "-";
+    }
+    
     private void mostrarErro(String mensagem) {
         JOptionPane.showMessageDialog(this, mensagem, "Erro", JOptionPane.ERROR_MESSAGE);
     }
@@ -335,9 +387,11 @@ public class TelaMovimentacaoEstoque extends javax.swing.JFrame {
     private javax.swing.JButton btnEntrada;
     private javax.swing.JButton btnSaida;
     private javax.swing.JButton btnVoltar;
+    private javax.swing.JComboBox<String> cmbMotivo;
     private javax.swing.JComboBox<String> cmbProduto;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel lblData;
+    private javax.swing.JLabel lblMotivo;
     private javax.swing.JLabel lblProduto;
     private javax.swing.JLabel lblQuantidade;
     private javax.swing.JLabel lblSaldo;
