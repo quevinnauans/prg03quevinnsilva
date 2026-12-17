@@ -40,7 +40,7 @@ public class ProducaoService implements ProducaoIService {
         });
     }
 
-    // conclui a producao e gera a entrada de estoque: as duas gravacoes na mesma transacao
+    // conclui a producao e gera a entrada de estoque
     @Override
     @Transactional
     public Producao concluir(Long producaoId) {
