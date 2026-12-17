@@ -6,6 +6,7 @@ import br.com.ifba.sertaofrut.entity.GerenciadorEstoque;
 import br.com.ifba.sertaofrut.entity.MovimentacaoEstoque;
 import br.com.ifba.sertaofrut.entity.Produto;
 import br.com.ifba.sertaofrut.entity.SaidaEstoque;
+import br.com.ifba.sertaofrut.enums.MotivoSaida;
 import br.com.ifba.sertaofrut.exception.MovimentacaoInvalidaException;
 import br.com.ifba.sertaofrut.repository.MovimentacaoEstoqueRepository;
 import java.time.LocalDate;
@@ -34,7 +35,18 @@ public class MovimentacaoEstoqueService implements MovimentacaoEstoqueIService {
     @Override
     @Transactional
     public MovimentacaoEstoque registrarSaida(Long produtoId, LocalDate data, int quantidade) {
-        return registrar(produtoId, data, () -> new SaidaEstoque(data, quantidade));
+        return registrarSaida(produtoId, data, quantidade, null);
+    }
+
+    @Override
+    @Transactional
+    public MovimentacaoEstoque registrarSaida(Long produtoId, LocalDate data, int quantidade,
+            MotivoSaida motivo) {
+        return registrar(produtoId, data, () -> {
+            SaidaEstoque saida = new SaidaEstoque(data, quantidade);
+            saida.setMotivo(motivo);
+            return saida;
+        });
     }
 
     @Override
